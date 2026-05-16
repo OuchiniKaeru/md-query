@@ -1,0 +1,86 @@
+---
+name: md-query
+description: Markdown vault検索CLI（SQLite FTS5）
+---
+# 概要
+
+このリポジトリは、AIエージェントが利用するための「Skills（ツール群）」を提供します。
+各Skillは `skills/mdq/` 配下に配置され、`skill.md`（仕様）と実装ファイル（Python等）を含みます。
+vault のパスは、各自の環境に合わせて変更してください（例: `~/Documents/notes` や `D:/ObsidianVault` など）。
+
+# 留意事項
+検索ワードは、部分一致検索 のようにアスタリスク*を使うと良い、"機械学習*"のように。　
+
+---
+
+## リポジトリ構成（前提）
+
+```
+
+ROOT/
+SKILL.md
+pyproject.toml
+mdq/
+**init**.py
+**main**.py
+main.py
+skills/
+mdq/
+skill.md
+mdq_skill.py
+
+```
+
+- `mdq/` はMarkdown vault検索CLI（SQLite FTS5）
+- `skills/mdq/` はAIエージェントが呼び出すためのラッパーと仕様
+
+---
+
+## 利用できるSkills一覧
+
+### 1. mdq（Markdown Vault Query）
+
+ObsidianのようなMarkdown vault（`.md`の集合）を **SQLite FTS5** でインデックス化し、全文検索します。
+
+- 仕様: `skills/mdq/skill.md`
+- 実装: `skills/mdq/mdq_skill.py`
+
+#### 提供関数（エージェント向け）
+
+- `reindex(vault_path: str, glob: str="**/*.md") -> dict`
+  - vaultを走査してインデックス（`<vault>/.mdq/index.sqlite`）を作成/更新
+- `search(vault_path: str, query: str, limit: int=30) -> dict`
+  - 本文FTS検索を実行し、JSONで結果を返す
+
+#### 使い方（例）
+
+```bash
+# CLIとして
+uv run mdq reindex --vault "D:/ObsidianVault"
+uv run mdq search "機械学習*" --vault "D:/ObsidianVault" --json
+
+# Skillラッパーとして（Python）
+uv run python -c "from skills.mdq.mdq_skill import reindex, search; print(reindex('D:/ObsidianVault')); print(search('D:/ObsidianVault','機械学習*',limit=10))"
+```
+
+---
+
+## セットアップ（uv）
+
+このリポジトリ直下で仮想環境を作り、編集可能インストールします。
+
+```bash
+uv sync
+```
+
+以後 `uv run mdq` コマンド、または `uv run python mdq` が利用できます。
+
+---
+
+## ルール（Skill追加時）
+
+新しいSkillを追加する場合は以下を守ってください。
+
+1. `skills/<name>/skill.md` に目的・入出力・エラーハンドリング・例を記述する
+2. 実装は `skills/<name>/` 配下に置き、外部から呼び出しやすい関数を用意する
+3. この `SKILL.md` の「利用できるSkills一覧」に追記する

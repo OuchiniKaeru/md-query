@@ -1,0 +1,19 @@
+[project]
+name = "mdq"
+version = "0.0.1"
+description = "Obsidian-like Markdown vault search tool (SQLite FTS5)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+# `mdq` コマンドとして実行できるようにする
+[project.scripts]
+mdq = "mdq.main:main"
+
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+# パッケージ配置が `mdq/` ディレクトリ直下にある前提（srcレイアウトではない）
+[tool.hatch.build.targets.wheel]
+packages = ["mdq"]
